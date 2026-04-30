@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Explorador de Energia OWID</title>
+    <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+    <div class="page-shell">
+        <header class="hero">
+            <div class="hero-copy">
+                <p class="eyebrow">SVDC · Avaliacao · Dashboard D3</p>
+                <h1>Explorador de Energia OWID</h1>
+                <p class="hero-text">
+                    Dashboard interativo para explorar a transicao energetica,
+                    comparar paises, seguir a evolucao do mix eletrico e testar
+                    relacoes entre consumo, emissoes e intensidade carbonica.
+                </p>
+            </div>
+
+            <aside class="control-panel">
+                <h2>Filtros Globais</h2>
+                <p class="panel-intro">
+                    Aqui ficam apenas os controlos transversais ao dashboard.
+                </p>
+
+                <div class="filter-block">
+                    <h3>Filtro Global Unico</h3>
+                    <label>
+                        Pais em foco
+                        <select id="country-select"></select>
+                        <span class="filter-help">Afeta `Detalhe do Pais`, `Pais vs Mundo`, `Fontes do Pais` e o destaque visual em `Ranking`, `Relacoes` e `Mapa`.</span>
+                    </label>
+                    <p class="filter-help">Todos os restantes filtros aparecem dentro da area a que pertencem e afetam apenas essa area.</p>
+                    <button id="reset-global-filters" class="action-btn">Repor dashboard</button>
+                </div>
+
+                <div class="bookmark-group">
+                    <button class="bookmark-btn" data-target="#summary">Resumo</button>
+                    <button class="bookmark-btn" data-target="#trends">Tendencias</button>
+                    <button class="bookmark-btn" data-target="#mix">Mix</button>
+                    <button class="bookmark-btn" data-target="#ranking">Ranking</button>
+                    <button class="bookmark-btn" data-target="#relationships">Relacoes</button>
+                    <button class="bookmark-btn" data-target="#map-view">Mapa</button>
+                    <button class="bookmark-btn" data-target="#detail">Detalhe</button>
+                </div>
+                <p class="panel-note" id="coverage-note"></p>
+            </aside>
+        </header>
+
+        <main>
+            <section id="summary" class="panel summary-panel">
+                <div class="section-heading">
+                    <div>
+                        <p class="section-kicker">Area 1</p>
+                        <h2>Resumo</h2>
+                    </div>
+                    <p class="section-note">
+                        Vista geral do conjunto de dados, da cobertura temporal e do estado
+                        mais recente da energia mundial.
+                    </p>
+                </div>
+                <div id="summary-cards" class="summary-cards"></div>
+            </section>
+
+            <section id="trends" class="panel">
+                <div class="section-heading">
+                    <div>
+                        <p class="section-kicker">Area 2</p>
+                        <h2>Tendencias Globais</h2>
+                    </div>
+                    <p class="section-note">
+                        Evolucao temporal do indicador global selecionado com
+                        leitura por cursor, formato de eixos e detalhe anual.
+                    </p>
+                </div>
+                <div class="toolbar">
+                    <div class="toolbar-intro">Filtros desta area: escolhe a metrica da serie mundial.</div>
+                    <label>
+                        Serie mundial
+                        <select id="trend-metric"></select>
+                    </label>
+                </div>
+                <div class="chart-card">
+                    <div id="trend-chart" class="chart-host large-chart"></div>
+                </div>
+            </section>
+
+            <section id="mix" class="panel">
+                <div class="section-heading">
+                    <div>
+                        <p class="section-kicker">Area 3</p>
+                        <h2>Mix Eletrico</h2>
+                    </div>
+                    <p class="section-note">
+                        Composicao da eletricidade mundial em area empilhada,
+                        destacando a queda relativa dos fosseis e o peso crescente
+                        da solar e da eolica.
+                    </p>
+                </div>
+                <div class="toolbar">
+                    <div class="toolbar-intro">Filtros desta area: alterna entre volume absoluto e quota relativa.</div>
+                    <div class="pill-group" id="mix-mode-buttons">
+                        <button class="pill" data-mode="absolute">TWh</button>
+                        <button class="pill active" data-mode="share">Quota (%)</button>
+                    </div>
+                    <div class="chart-explainer" id="mix-explainer"></div>
+                </div>
+                <div class="chart-card">
+                    <div id="mix-chart" class="chart-host large-chart"></div>
+                </div>
+            </section>
+
+            <section id="ranking" class="panel">
+                <div class="section-heading">
+                    <div>
+                        <p class="section-kicker">Area 4</p>
+                        <h2>Ranking dos Paises</h2>
+                    </div>
+                    <p class="section-note">
+                        Ranking horizontal filtravel por metrica e ano. O clique
+                        numa barra atualiza a area de detalhe do pais.
+                    </p>
+                </div>
+                <div class="toolbar">
+                    <div class="toolbar-intro">Filtros desta area: definem a metrica, a ordem, o ano e quantos paises entram no ranking.</div>
+                    <label>
+                        Metrica de ranking
+                        <select id="ranking-metric"></select>
+                    </label>
+                    <label>
+                        Ordenacao
+                        <select id="ranking-order">
+                            <option value="desc">Maior para menor</option>
+                            <option value="asc">Menor para maior</option>
+                        </select>
+                    </label>
+                    <label>
+                        Ano usado no ranking
+                        <input id="ranking-year" type="range" min="1985" max="2025" step="1" />
+                        <span id="ranking-year-value" class="range-value"></span>
+                    </label>
+                    <label>
+                        Quantos paises mostrar
+                        <select id="top-n-select">
+                            <option value="10">10</option>
+                            <option value="15" selected>15</option>
+                            <option value="20">20</option>
+                            <option value="25">25</option>
+                        </select>
+                    </label>
+                    <div class="chart-explainer" id="ranking-explainer"></div>
+                </div>
+                <div class="chart-card">
+                    <div id="ranking-chart" class="chart-host medium-chart"></div>
+                </div>
+            </section>
+
+            <section id="relationships" class="panel">
+                <div class="section-heading">
+                    <div>
+                        <p class="section-kicker">Area 5</p>
+                        <h2>Relacoes</h2>
+                    </div>
+                    <p class="section-note">
+                        Grafico de bolhas filtrado e legivel para testar relacoes entre
+                        economia, consumo, eletricidade e emissoes num ano dado.
+                    </p>
+                </div>
+                <div class="toolbar">
+                    <div class="toolbar-intro">Filtros desta area: definem o ano de analise e depois as tres variaveis do grafico.</div>
+                    <label>
+                        Ano usado nas relacoes
+                        <input id="scatter-year" type="range" min="1965" max="2025" step="1" />
+                        <span id="scatter-year-value" class="range-value"></span>
+                    </label>
+                </div>
+                <div class="toolbar four-col">
+                    <label>
+                        Eixo X
+                        <select id="scatter-x"></select>
+                    </label>
+                    <label>
+                        Eixo Y
+                        <select id="scatter-y"></select>
+                    </label>
+                    <label>
+                        Tamanho
+                        <select id="scatter-size"></select>
+                    </label>
+                    <label>
+                        Escala
+                        <select id="scatter-scale-mode">
+                            <option value="auto" selected>Automatica</option>
+                            <option value="linear">Linear</option>
+                            <option value="log">Logaritmica</option>
+                        </select>
+                    </label>
+                </div>
+                <div class="toolbar three-col">
+                    <label>
+                        Filtrar por presenca
+                        <select id="scatter-focus-mode">
+                            <option value="all" selected>Todos os paises validos</option>
+                            <option value="top">Maiores por tamanho</option>
+                        </select>
+                    </label>
+                    <label>
+                        Quantidade visivel
+                        <select id="scatter-top-n">
+                            <option value="20">20</option>
+                            <option value="30" selected>30</option>
+                            <option value="40">40</option>
+                            <option value="60">60</option>
+                        </select>
+                    </label>
+                    <div class="chart-explainer" id="scatter-explainer"></div>
+                </div>
+                <div class="chart-card">
+                    <div id="scatter-chart" class="chart-host large-chart"></div>
+                </div>
+            </section>
+
+            <section id="detail" class="panel detail-panel">
+                <div class="section-heading">
+                    <div>
+                        <p class="section-kicker">Area 6</p>
+                        <h2>Detalhe do Pais</h2>
+                    </div>
+                    <p class="section-note">
+                        Detalhe do pais em foco com mini-KPIs e evolucao temporal
+                        das series principais.
+                    </p>
+                </div>
+                <div id="country-summary" class="country-summary"></div>
+                <div class="toolbar">
+                    <div class="toolbar-intro">Filtros desta area: escolhe a serie temporal mostrada para o pais em foco.</div>
+                    <div class="pill-group" id="detail-mode-buttons">
+                        <button class="pill active" data-metric="primary_energy_consumption">Energia primaria</button>
+                        <button class="pill" data-metric="electricity_generation">Eletricidade</button>
+                        <button class="pill" data-metric="greenhouse_gas_emissions">Emissoes</button>
+                        <button class="pill" data-metric="carbon_intensity_elec">Intensidade carbonica</button>
+                    </div>
+                    <div class="chart-explainer" id="detail-explainer"></div>
+                </div>
+                <div class="chart-card">
+                    <div id="detail-chart" class="chart-host medium-chart"></div>
+                </div>
+            </section>
+
+            <section id="comparison" class="panel">
+                <div class="section-heading">
+                    <div>
+                        <p class="section-kicker">Area 7</p>
+                        <h2>Pais vs Mundo</h2>
+                    </div>
+                    <p class="section-note">
+                        Comparacao direta entre o pais em foco e o mundo, indexada
+                        ao primeiro ano comum para destacar ritmo de evolucao.
+                    </p>
+                </div>
+                <div class="toolbar">
+                    <div class="toolbar-intro">Filtros desta area: escolhe a metrica usada na comparacao entre o pais e o mundo.</div>
+                    <label>
+                        Metrica de comparacao
+                        <select id="comparison-metric"></select>
+                    </label>
+                    <div class="chart-explainer" id="comparison-explainer"></div>
+                </div>
+                <div class="chart-card">
+                    <div id="comparison-chart" class="chart-host medium-chart"></div>
+                </div>
+            </section>
+
+            <section id="map-view" class="panel">
+                <div class="section-heading">
+                    <div>
+                        <p class="section-kicker">Area 8</p>
+                        <h2>Mapa Mundial</h2>
+                    </div>
+                    <p class="section-note">
+                        Distribuicao geografica da metrica escolhida num ano
+                        especifico, para perceber padroes espaciais e contrastes
+                        entre paises.
+                    </p>
+                </div>
+                <div class="toolbar">
+                    <div class="toolbar-intro">Filtros desta area: escolhe a metrica e o ano representados no mapa.</div>
+                    <label>
+                        Metrica no mapa
+                        <select id="map-metric"></select>
+                    </label>
+                    <label>
+                        Ano no mapa
+                        <input id="map-year" type="range" min="1965" max="2025" step="1" />
+                        <span id="map-year-value" class="range-value"></span>
+                    </label>
+                    <div class="chart-explainer" id="map-explainer"></div>
+                </div>
+                <div class="chart-card">
+                    <div id="map-chart" class="chart-host large-chart"></div>
+                </div>
+            </section>
+
+            <section id="multiples" class="panel">
+                <div class="section-heading">
+                    <div>
+                        <p class="section-kicker">Area 9</p>
+                        <h2>Fontes do Pais</h2>
+                    </div>
+                    <p class="section-note">
+                        Pequenos graficos por fonte para ler rapidamente como o
+                        perfil energetico do pais evoluiu sem sobrecarregar uma
+                        unica visualizacao.
+                    </p>
+                </div>
+                <div class="toolbar">
+                    <div class="toolbar-intro">Filtros desta area: escolhe se queres ver quota ou TWh e o ano a destacar nos pequenos graficos.</div>
+                    <div class="pill-group" id="multiples-mode-buttons">
+                        <button class="pill active" data-mode="share">Quota (%)</button>
+                        <button class="pill" data-mode="absolute">TWh</button>
+                    </div>
+                    <label>
+                        Ano em destaque
+                        <input id="multiples-year" type="range" min="1985" max="2025" step="1" />
+                        <span id="multiples-year-value" class="range-value"></span>
+                    </label>
+                    <div class="chart-explainer" id="multiples-explainer"></div>
+                </div>
+                <div class="chart-card">
+                    <div id="multiples-chart" class="multiples-host"></div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div id="tooltip" class="tooltip"></div>
+
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
+    <script src="js/charts.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>
