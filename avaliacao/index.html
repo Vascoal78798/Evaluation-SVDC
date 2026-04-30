@@ -40,9 +40,9 @@
                     <button class="bookmark-btn" data-target="#summary">Resumo</button>
                     <button class="bookmark-btn" data-target="#trends">Tendencias</button>
                     <button class="bookmark-btn" data-target="#mix">Mix</button>
+                    <button class="bookmark-btn" data-target="#map-view">Mapa</button>
                     <button class="bookmark-btn" data-target="#ranking">Ranking</button>
                     <button class="bookmark-btn" data-target="#relationships">Relacoes</button>
-                    <button class="bookmark-btn" data-target="#map-view">Mapa</button>
                     <button class="bookmark-btn" data-target="#detail">Detalhe</button>
                 </div>
                 <p class="panel-note" id="coverage-note"></p>
@@ -112,10 +112,40 @@
                 </div>
             </section>
 
-            <section id="ranking" class="panel">
+            <section id="map-view" class="panel">
                 <div class="section-heading">
                     <div>
                         <p class="section-kicker">Area 4</p>
+                        <h2>Mapa Mundial</h2>
+                    </div>
+                    <p class="section-note">
+                        Distribuicao geografica da metrica escolhida num ano
+                        especifico, para perceber padroes espaciais e contrastes
+                        entre paises.
+                    </p>
+                </div>
+                <div class="toolbar">
+                    <div class="toolbar-intro">Filtros desta area: escolhe a metrica e o ano representados no mapa.</div>
+                    <label>
+                        Metrica no mapa
+                        <select id="map-metric"></select>
+                    </label>
+                    <label>
+                        Ano no mapa
+                        <input id="map-year" type="range" min="1965" max="2025" step="1" />
+                        <span id="map-year-value" class="range-value"></span>
+                    </label>
+                    <div class="chart-explainer" id="map-explainer"></div>
+                </div>
+                <div class="chart-card">
+                    <div id="map-chart" class="chart-host large-chart"></div>
+                </div>
+            </section>
+
+            <section id="ranking" class="panel">
+                <div class="section-heading">
+                    <div>
+                        <p class="section-kicker">Area 5</p>
                         <h2>Ranking dos Paises</h2>
                     </div>
                     <p class="section-note">
@@ -160,7 +190,7 @@
             <section id="relationships" class="panel">
                 <div class="section-heading">
                     <div>
-                        <p class="section-kicker">Area 5</p>
+                        <p class="section-kicker">Area 6</p>
                         <h2>Relacoes</h2>
                     </div>
                     <p class="section-note">
@@ -225,7 +255,7 @@
             <section id="detail" class="panel detail-panel">
                 <div class="section-heading">
                     <div>
-                        <p class="section-kicker">Area 6</p>
+                        <p class="section-kicker">Area 7</p>
                         <h2>Detalhe do Pais</h2>
                     </div>
                     <p class="section-note">
@@ -252,7 +282,7 @@
             <section id="comparison" class="panel">
                 <div class="section-heading">
                     <div>
-                        <p class="section-kicker">Area 7</p>
+                        <p class="section-kicker">Area 8</p>
                         <h2>Pais vs Mundo</h2>
                     </div>
                     <p class="section-note">
@@ -273,35 +303,6 @@
                 </div>
             </section>
 
-            <section id="map-view" class="panel">
-                <div class="section-heading">
-                    <div>
-                        <p class="section-kicker">Area 8</p>
-                        <h2>Mapa Mundial</h2>
-                    </div>
-                    <p class="section-note">
-                        Distribuicao geografica da metrica escolhida num ano
-                        especifico, para perceber padroes espaciais e contrastes
-                        entre paises.
-                    </p>
-                </div>
-                <div class="toolbar">
-                    <div class="toolbar-intro">Filtros desta area: escolhe a metrica e o ano representados no mapa.</div>
-                    <label>
-                        Metrica no mapa
-                        <select id="map-metric"></select>
-                    </label>
-                    <label>
-                        Ano no mapa
-                        <input id="map-year" type="range" min="1965" max="2025" step="1" />
-                        <span id="map-year-value" class="range-value"></span>
-                    </label>
-                    <div class="chart-explainer" id="map-explainer"></div>
-                </div>
-                <div class="chart-card">
-                    <div id="map-chart" class="chart-host large-chart"></div>
-                </div>
-            </section>
 
             <section id="multiples" class="panel">
                 <div class="section-heading">
